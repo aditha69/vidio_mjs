@@ -1,0 +1,56 @@
+name: Deploy to Nginx (Subdomain UAS)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Debian Server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: 2323
+          script: |
+            set -e
+
+            DEPLOY_PATH=/var/www/vidio2
+
+            echo "== Masuk ke /var/www =="
+            cd /var/www
+
+            echo "== Hapus folder sementara =="
+            sudo rm -rf vidio2_tmp
+
+            echo "== Clone repo ke folder sementara =="
+            sudo git clone https://github.com/aditha69/vidio_mjs vidio2_tmp
+
+            echo "== Pastikan folder subdomain ada =="
+            sudo mkdir -p $DEPLOY_PATH
+
+            echo "== Kosongkan folder website subdomain =="
+            sudo rm -rf $DEPLOY_PATH/*
+
+            echo "== Copy hasil build ke folder subdomain =="
+            sudo cp -r vidio2_tmp/* $DEPLOY_PATH/
+
+            echo "== Set permission web server =="
+            sudo chown -R www-data:www-data $DEPLOY_PATH
+            sudo chmod -R 755 $DEPLOY_PATH
+
+            echo "== Hapus folder sementara =="
+            sudo rm -rf vidio2_tmp
+
+            echo "== Reload Nginx =="
+            sudo systemctl reload nginx
+
+            echo "== Deploy ke subdomain UAS selesai =="
