@@ -32,7 +32,7 @@ jobs:
             sudo rm -rf vidio2_tmp
 
             echo "== Clone repo ke folder sementara =="
-            sudo git clone https://github.com/aditha69/vidio_mjs vidio2_tmp
+            git clone https://github.com/aditha69/vidio_mjs vidio2_tmp
 
             echo "== Pastikan folder subdomain ada =="
             sudo mkdir -p $DEPLOY_PATH
